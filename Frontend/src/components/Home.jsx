@@ -1,228 +1,141 @@
-import React, { useContext, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import axios from "axios";
+import { useContext, useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { PiSneakerLight } from "react-icons/pi";
 import AppContext from "../Context/Context";
-import unplugged from "../assets/unplugged.png";
+import api from "../axios";
+import "./Home.css";
 
-const Home = ({ selectedCategory }) => {
-  const { data, isError, addToCart, refreshData, totalPages } =
-    useContext(AppContext);
+const categories = ["", "Casual", "Sports", "Running", "Basketball", "Limited Edition"];
+const euroPrice = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" });
 
-  const [products, setProducts] = useState([]);
-  const [page, setPage] = useState(0);
-  const [size] = useState(8);
-
-  // ✅ RESET page when category changes (THIS is what you asked)
-  useEffect(() => {
-    setPage(0);
-  }, [selectedCategory]);
-
-  // ✅ Fetch products whenever page OR category changes
-  useEffect(() => {
-    refreshData(page, size, selectedCategory); // ✅ pass category to backend
-  }, [refreshData, page, size, selectedCategory]);
-
-  // ✅ Fetch images for each product
-  useEffect(() => {
-    if (data && data.length > 0) {
-      const fetchImagesAndUpdateProducts = async () => {
-        const updatedProducts = await Promise.all(
-          data.map(async (product) => {
-            try {
-              const response = await axios.get(
-                `http://localhost:8080/api/product/${product.id}/image`,
-                { responseType: "blob", validateStatus: () => true }
-              );
-
-              if (response.status === 200) {
-                const imageUrl = URL.createObjectURL(response.data);
-                return { ...product, imageUrl };
-              }
-
-              return { ...product, imageUrl: "placeholder-image-url" };
-            } catch (error) {
-              return { ...product, imageUrl: "placeholder-image-url" };
-            }
-          })
-        );
-        setProducts(updatedProducts);
-      };
-
-      fetchImagesAndUpdateProducts();
-    } else {
-      setProducts([]);
-    }
-  }, [data]);
-
-  // ✅ No need to filter on frontend anymore (backend already filters)
-  const finalProducts = products;
-
-  if (isError) {
-    return (
-      <h2 className="text-center" style={{ padding: "18rem" }}>
-        <img
-          src={unplugged}
-          alt="Error"
-          style={{ width: "100px", height: "100px" }}
-        />
-      </h2>
-    );
-  }
+function ProductImage({ product }) {
+  const [unavailable, setUnavailable] = useState(false);
 
   return (
-    <>
-      <div
-        className="grid"
-        style={{
-          marginTop: "64px",
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
-          gap: "20px",
-          padding: "20px",
-        }}
-      >
-        {finalProducts.length === 0 ? (
-          <h2
-            className="text-center"
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-            }}
-          >
-            No Products Available
-          </h2>
-        ) : (
-          finalProducts.map((product) => {
-            const { id, brand, name, price, productAvailable, imageUrl } =
-              product;
+    <div className="sh-product-image">
+      {product.imageType && !unavailable ? (
+        <img
+          src={`${api.defaults.baseURL}/product/${product.id}/image`}
+          alt={product.name}
+          loading="lazy"
+          onError={() => setUnavailable(true)}
+        />
+      ) : (
+        <PiSneakerLight aria-hidden="true" />
+      )}
+    </div>
+  );
+}
 
-            return (
-              <div
-                className="card mb-3"
-                style={{
-                  width: "250px",
-                  height: "360px",
-                  boxShadow: "0 4px 8px rgba(0,0,0,0.1)",
-                  borderRadius: "10px",
-                  overflow: "hidden",
-                  backgroundColor: productAvailable ? "#fff" : "#ccc",
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "flex-start",
-                  alignItems: "stretch",
-                }}
-                key={id}
+export default function Home({ selectedCategory, onSelectCategory }) {
+  const { data, isError, isLoading, addToCart, refreshData, totalPages } =
+    useContext(AppContext);
+  const [page, setPage] = useState(0);
+  const [cartStatus, setCartStatus] = useState("");
+  const { hash, key } = useLocation();
+
+  useEffect(() => {
+    if (hash === "#catalog") document.getElementById("catalog").scrollIntoView();
+  }, [hash, key]);
+
+  useEffect(() => {
+    refreshData(page, 8, selectedCategory);
+  }, [refreshData, page, selectedCategory]);
+
+  const changePage = (nextPage) => {
+    setPage(nextPage);
+    document.getElementById("catalog").scrollIntoView();
+  };
+
+  return (
+    <main className="sh-home">
+      <section className="sh-hero" aria-labelledby="sh-headline">
+        <div className="sh-hero-copy">
+          <h1 id="sh-headline">The city<br />is yours.</h1>
+          <p>From early runs to late nights. Find your next pair.</p>
+          <a className="sh-cta" href="#catalog">Shop sneakers</a>
+        </div>
+        <div className="sh-hero-media">
+          <img
+            src={`${import.meta.env.BASE_URL}street-runner.webp`}
+            alt="A runner in ivory and lime sneakers on a concrete rooftop"
+            fetchPriority="high"
+          />
+        </div>
+      </section>
+
+      <section className="sh-catalog" id="catalog" aria-labelledby="sh-catalog-title">
+        <div className="sh-section-heading">
+          <h2 id="sh-catalog-title">Shop sneakers</h2>
+          <div className="sh-filters" role="group" aria-label="Filter by category">
+            {categories.map((category) => (
+              <button
+                key={category}
+                type="button"
+                aria-pressed={selectedCategory === category}
+                onClick={() => onSelectCategory(category)}
               >
-                <Link
-                  to={`/product/${id}`}
-                  style={{ textDecoration: "none", color: "inherit" }}
-                >
-                  <img
-                    src={imageUrl}
-                    alt={name}
-                    style={{
-                      width: "100%",
-                      height: "150px",
-                      objectFit: "cover",
-                      padding: "5px",
-                      margin: "0",
-                      borderRadius: "10px",
-                    }}
-                  />
-                  <div
-                    className="card-body"
-                    style={{
-                      flexGrow: 1,
-                      display: "flex",
-                      flexDirection: "column",
-                      justifyContent: "space-between",
-                      padding: "10px",
+                {category || "All sneakers"}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div aria-busy={isLoading}>
+          {isError ? (
+            <p className="sh-message" role="alert">Couldn’t load the catalog. Please try again.</p>
+          ) : isLoading ? (
+            <p className="sh-message" role="status">Loading sneakers…</p>
+          ) : data.length === 0 ? (
+            <p className="sh-message">No sneakers in this category yet.</p>
+          ) : (
+            <div className="sh-products">
+              {data.map((product) => (
+                <article className="sh-product" key={product.id}>
+                  <Link className="sh-product-link" to={`/product/${product.id}`}>
+                    <ProductImage product={product} />
+                    <div className="sh-product-title">
+                      <h3>{product.name?.trim() || "Unnamed sneaker"}</h3>
+                      <p>{euroPrice.format(product.price)}</p>
+                    </div>
+                    <p className="sh-product-meta">
+                      {[product.brand, product.category].filter(Boolean).join(" · ")}
+                    </p>
+                  </Link>
+                  <button
+                    className="sh-cart-button"
+                    type="button"
+                    disabled={!product.productAvailable}
+                    onClick={() => {
+                      addToCart(product);
+                      setCartStatus(`${product.name?.trim() || "Sneaker"} added to cart.`);
                     }}
                   >
-                    <div>
-                      <h5
-                        className="card-title"
-                        style={{
-                          margin: "0 0 10px 0",
-                          fontSize: "1.2rem",
-                        }}
-                      >
-                        {name.toUpperCase()}
-                      </h5>
-                      <i
-                        className="card-brand"
-                        style={{ fontStyle: "italic", fontSize: "0.8rem" }}
-                      >
-                        {"~ " + brand}
-                      </i>
-                    </div>
+                    {product.productAvailable ? "Add to cart" : "Out of stock"}
+                  </button>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+        <p className="visually-hidden" role="status">{cartStatus}</p>
 
-                    <hr className="hr-line" style={{ margin: "10px 0" }} />
-
-                    <div className="home-cart-price">
-                      <h5
-                        className="card-text"
-                        style={{
-                          fontWeight: "600",
-                          fontSize: "1.1rem",
-                          marginBottom: "5px",
-                        }}
-                      >
-                        € {price}
-                      </h5>
-                    </div>
-
-                    <button
-                      className="btn-hover color-9"
-                      style={{ margin: "10px 25px 0px " }}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        addToCart(product);
-                      }}
-                      disabled={!productAvailable}
-                    >
-                      {productAvailable ? "Add to Cart" : "Out of Stock"}
-                    </button>
-                  </div>
-                </Link>
-              </div>
-            );
-          })
+        {totalPages > 1 && (
+          <nav className="sh-pages" aria-label="Catalog pages">
+            <button type="button" disabled={page === 0 || isLoading} onClick={() => changePage(page - 1)}>
+              Previous
+            </button>
+            <p>Page {page + 1} of {totalPages}</p>
+            <button type="button" disabled={page + 1 >= totalPages || isLoading} onClick={() => changePage(page + 1)}>
+              Next
+            </button>
+          </nav>
         )}
-      </div>
-
-      {/* ✅ Pagination Buttons */}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          gap: "12px",
-          paddingBottom: "30px",
-        }}
-      >
-        <button
-          className="btn btn-secondary"
-          onClick={() => setPage((p) => Math.max(p - 1, 0))}
-          disabled={page === 0}
-        >
-          Prev
-        </button>
-
-        <span style={{ paddingTop: "8px" }}>
-          Page {page + 1} {totalPages ? `of ${totalPages}` : ""}
-        </span>
-
-        <button
-          className="btn btn-secondary"
-          onClick={() => setPage((p) => p + 1)}
-          disabled={totalPages ? page >= totalPages - 1 : false}
-        >
-          Next
-        </button>
-      </div>
-    </>
+      </section>
+      <footer className="sh-footer">
+        <strong>SneakerHood</strong>
+        <a href="#catalog">Shop sneakers</a>
+      </footer>
+    </main>
   );
-};
-
-export default Home;
+}

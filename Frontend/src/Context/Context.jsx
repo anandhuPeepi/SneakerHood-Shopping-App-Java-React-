@@ -1,9 +1,10 @@
 import axios from "../axios";
-import { useState, useEffect, createContext, useCallback } from "react";
+import { useState, useEffect, createContext, useCallback, useRef } from "react";
 
 const AppContext = createContext({
   data: [],
   isError: "",
+  isLoading: true,
   cart: [],
   totalPages: 0,
   pageNumber: 0,
@@ -17,12 +18,14 @@ const AppContext = createContext({
 export const AppProvider = ({ children }) => {
   const [data, setData] = useState([]);
   const [isError, setIsError] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
   const [cart, setCart] = useState(JSON.parse(localStorage.getItem("cart")) || []);
 
   // Pagination state
   const [totalPages, setTotalPages] = useState(0);
   const [pageNumber, setPageNumber] = useState(0);
   const [pageSize, setPageSize] = useState(8);
+  const latestProductRequest = useRef(0);
 
   const addToCart = (product) => {
     const existingProductIndex = cart.findIndex((item) => item.id === product.id);
@@ -47,24 +50,29 @@ export const AppProvider = ({ children }) => {
 
   // ✅ Pagination-aware refreshData
   const refreshData = useCallback(async (page = 0, size = 8, category = "") => {
+    const requestId = ++latestProductRequest.current;
+    setIsLoading(true);
     try {
       setIsError("");
 
-      let url = `/products?page=${page}&size=${size}`;
-      if (category && category.trim() !== "") {
-        url += `&category=${encodeURIComponent(category)}`;
-      }
-
-      const response = await axios.get(url);
+      const selectedCategory = category?.trim();
+      const endpoint = selectedCategory
+        ? `/products/category/${encodeURIComponent(selectedCategory)}`
+        : "/products/page";
+      const response = await axios.get(endpoint, { params: { page, size } });
+      if (requestId !== latestProductRequest.current) return;
 
       setData(response.data.content);
       setTotalPages(response.data.totalPages);
       setPageNumber(response.data.number);
       setPageSize(response.data.size);
     } catch (error) {
+      if (requestId !== latestProductRequest.current) return;
       setIsError(error.message);
       setData([]);
       setTotalPages(0);
+    } finally {
+      if (requestId === latestProductRequest.current) setIsLoading(false);
     }
   }, []);
 
@@ -88,6 +96,7 @@ export const AppProvider = ({ children }) => {
       value={{
         data,
         isError,
+        isLoading,
         cart,
         totalPages,
         pageNumber,

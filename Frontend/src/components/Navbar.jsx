@@ -1,16 +1,16 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { useNavigate, Link } from "react-router-dom";
+import { useLocation, useNavigate, Link } from "react-router-dom";
 
-const Navbar = ({ onSelectCategory, onSearch }) => {
+const Navbar = ({ selectedCategory, onSelectCategory }) => {
   const navigate = useNavigate(); // ✅ added
+  const { pathname } = useLocation();
 
   const getInitialTheme = () => {
     const storedTheme = localStorage.getItem("theme");
     return storedTheme ? storedTheme : "light-theme";
   };
 
-  const [selectedCategory, setSelectedCategory] = useState("");
   const [theme, setTheme] = useState(getInitialTheme());
   const [input, setInput] = useState("");
   const [searchResults, setSearchResults] = useState([]);
@@ -54,9 +54,13 @@ const Navbar = ({ onSelectCategory, onSearch }) => {
 
   // ✅ KEY FIX: After selecting category, navigate to Home
   const handleCategorySelect = (category) => {
-    setSelectedCategory(category);
     onSelectCategory(category);
-    navigate("/"); // ✅ go to home so products refresh
+    navigate("/#catalog");
+  };
+
+  const handleLogoClick = (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    window.scrollTo(0, 0);
   };
 
   const toggleTheme = () => {
@@ -73,10 +77,10 @@ const Navbar = ({ onSelectCategory, onSearch }) => {
 
   return (
     <>
-      <header>
+      <header className={pathname === "/" ? "sh-header" : undefined}>
         <nav className="navbar navbar-expand-lg fixed-top">
           <div className="container-fluid">
-            <a className="navbar-brand">SneakerHood</a>
+            <Link className="navbar-brand" to="/" onClick={handleLogoClick}>SneakerHood</Link>
 
             <button
               className="navbar-toggler"
@@ -148,7 +152,7 @@ const Navbar = ({ onSelectCategory, onSearch }) => {
                 </li>
               </ul>
 
-              <button className="theme-btn" onClick={toggleTheme}>
+              <button className="theme-btn" onClick={toggleTheme} aria-label="Toggle color theme">
                 {theme === "dark-theme" ? (
                   <i className="bi bi-moon-fill"></i>
                 ) : (

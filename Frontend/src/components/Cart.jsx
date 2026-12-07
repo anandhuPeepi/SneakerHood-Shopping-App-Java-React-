@@ -1,7 +1,8 @@
 // import React, { useContext, useState, useEffect } from "react";
 // // import axios from '../axios';
 // import AppContext from "../Context/Context";
-// import axios from "axios";
+
+//import axios from "../axios";
 // import CheckoutPopup from "./CheckoutPopup";
 // import { Button } from "react-bootstrap";
 // const Cart = () => {
@@ -10,7 +11,7 @@
 //   const [totalPrice, setTotalPrice] = useState(0);
 //   const [cartImage, setCartImage] =useState([])
 //   const [showModal, setShowModal] = useState(false);
-  
+
 //   // useEffect(() => {
 //   //   const fetchImagesAndUpdateCart = async () => {
 //   //     console.log("Cart", cart);
@@ -34,7 +35,7 @@
 //   //     );
 //   //     const filteredCartItems = updatedCartItems.filter((item) => item.available);
 //   //     setCartItems(updatedCartItems);
-     
+
 //   //   };
 
 //   //   if (cart.length) {
@@ -45,7 +46,7 @@
 //   useEffect(() => {
 //     const fetchImagesAndUpdateCart = async () => {
 //       try {
-    
+
 //         const response = await axios.get("http://localhost:8080/api/products");
 //         const backendProductIds = response.data.map((product) => product.id);
 
@@ -71,7 +72,7 @@
 //         setCartItems(cartItemsWithImages);
 //       } catch (error) {
 //         console.error("Error fetching product data:", error);
-    
+
 //       }
 //     };
 
@@ -79,7 +80,7 @@
 //       fetchImagesAndUpdateCart();
 //     }
 //   }, [cart]);
-  
+
 
 
 //   useEffect(() => {
@@ -97,7 +98,7 @@
 //     setTotalPrice(total);
 //   }, [cartItems]);
 
- 
+
 //   const handleIncreaseQuantity = (itemId) => {
 //     const newCartItems = cartItems.map((item) =>
 //       item.id === itemId ? { ...item, quantity: item.quantity + 1 } : item
@@ -124,17 +125,17 @@
 //       for (const item of cartItems) {
 //         const { imageUrl, imageName, imageData, imageType, quantity, ...rest } = item;
 //         const updatedStockQuantity = item.stockQuantity - item.quantity;
-  
+
 //         const updatedProductData = { ...rest, stockQuantity: updatedStockQuantity };
 //         console.log("updated product data", updatedProductData)
-  
+
 //         const cartProduct = new FormData();
 //         cartProduct.append("imageFile", cartImage);
 //         cartProduct.append(
 //           "product",
 //           new Blob([JSON.stringify(updatedProductData)], { type: "application/json" })
 //         );
-  
+
 //         await axios
 //           .put(`http://localhost:8080/api/product/${item.id}`, cartProduct, {
 //             headers: {
@@ -143,7 +144,7 @@
 //           })
 //           .then((response) => {
 //             console.log("Product updated successfully:", (cartProduct));
-            
+
 //           })
 //           .catch((error) => {
 //             console.error("Error updating product:", error);
@@ -155,7 +156,7 @@
 //       console.log("error during checkout", error);
 //     }
 //   };
-  
+
 //   return (
 //     <div className="cart-container">
 //       <div className="shopping-cart">
@@ -260,12 +261,12 @@
 
 import React, { useContext, useState, useEffect } from "react";
 import AppContext from "../Context/Context";
-import axios from "axios";
+import axios from "../axios";
 import CheckoutPopup from "./CheckoutPopup";
 import { Button } from 'react-bootstrap';
 
 const Cart = () => {
-  const { cart, removeFromCart , clearCart } = useContext(AppContext);
+  const { cart, removeFromCart, clearCart } = useContext(AppContext);
   const [cartItems, setCartItems] = useState([]);
   const [totalPrice, setTotalPrice] = useState(0);
   const [cartImage, setCartImage] = useState([]);
@@ -275,17 +276,14 @@ const Cart = () => {
     const fetchImagesAndUpdateCart = async () => {
       console.log("Cart", cart);
       try {
-        const response = await axios.get("http://localhost:8080/api/products");
+        const response = await axios.get("/products");
         const backendProductIds = response.data.map((product) => product.id);
 
         const updatedCartItems = cart.filter((item) => backendProductIds.includes(item.id));
         const cartItemsWithImages = await Promise.all(
           updatedCartItems.map(async (item) => {
             try {
-              const response = await axios.get(
-                `http://localhost:8080/api/product/${item.id}/image`,
-                { responseType: "blob" }
-              );
+              const response = await axios.get(`/product/${item.id}/image`, { responseType: "blob" });
               const imageFile = await converUrlToFile(response.data, response.data.imageName);
               setCartImage(imageFile)
               const imageUrl = URL.createObjectURL(response.data);
@@ -296,7 +294,7 @@ const Cart = () => {
             }
           })
         );
-        console.log("cart",cart)
+        console.log("cart", cart)
         setCartItems(cartItemsWithImages);
       } catch (error) {
         console.error("Error fetching product data:", error);
@@ -334,7 +332,7 @@ const Cart = () => {
     });
     setCartItems(newCartItems);
   };
-  
+
 
   const handleDecreaseQuantity = (itemId) => {
     const newCartItems = cartItems.map((item) =>
@@ -356,19 +354,19 @@ const Cart = () => {
       for (const item of cartItems) {
         const { imageUrl, imageName, imageData, imageType, quantity, ...rest } = item;
         const updatedStockQuantity = item.stockQuantity - item.quantity;
-  
+
         const updatedProductData = { ...rest, stockQuantity: updatedStockQuantity };
         console.log("updated product data", updatedProductData)
-  
+
         const cartProduct = new FormData();
         cartProduct.append("imageFile", cartImage);
         cartProduct.append(
           "product",
           new Blob([JSON.stringify(updatedProductData)], { type: "application/json" })
         );
-  
+
         await axios
-          .put(`http://localhost:8080/api/product/${item.id}`, cartProduct, {
+          .put(`/product/${item.id}`, cartProduct, {
             headers: {
               "Content-Type": "multipart/form-data",
             },
@@ -405,7 +403,7 @@ const Cart = () => {
                   style={{ display: "flex", alignContent: "center" }}
                   key={item.id}
                 >
-                 
+
                   <div>
                     <img
                       src={item.imageUrl}

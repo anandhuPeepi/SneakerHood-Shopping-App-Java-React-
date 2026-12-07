@@ -24,7 +24,7 @@ public class SecurityConfig {
     private final SecurityErrorHandler securityErrorHandler;
 
     public SecurityConfig(JwtAuthFilter jwtAuthFilter,
-                          SecurityErrorHandler securityErrorHandler) {
+            SecurityErrorHandler securityErrorHandler) {
         this.jwtAuthFilter = jwtAuthFilter;
         this.securityErrorHandler = securityErrorHandler;
     }
@@ -41,12 +41,24 @@ public class SecurityConfig {
                 // ✅ Custom 401 / 403 handling
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint(securityErrorHandler) // 401
-                        .accessDeniedHandler(securityErrorHandler)      // 403
+                        .accessDeniedHandler(securityErrorHandler) // 403
                 )
 
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/h2-console/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/",
+                                "/index.html",
+                                "/assets/**",
+                                "/street-runner.webp",
+                                "/cart",
+                                "/add_product",
+                                "/product",
+                                "/product/*",
+                                "/product/update/*")
+                        .permitAll()
 
                         // public reads
                         .requestMatchers(HttpMethod.GET, "/api/**").permitAll()
@@ -55,9 +67,14 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/**").hasRole("ADMIN")
-
-                        .anyRequest().authenticated()
-                )
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/",
+                                "/index.html",
+                                "/assets/**",
+                                "/street-runner.webp")
+                        .permitAll()
+                        .anyRequest().authenticated())
 
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 

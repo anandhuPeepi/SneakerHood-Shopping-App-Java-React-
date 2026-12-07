@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
 import { useLocation, useNavigate, Link } from "react-router-dom";
+import api from "../axios";
 
 const Navbar = ({ selectedCategory, onSelectCategory }) => {
-  const navigate = useNavigate(); // ✅ added
+  const navigate = useNavigate();
   const { pathname } = useLocation();
 
   const getInitialTheme = () => {
@@ -24,7 +24,7 @@ const Navbar = ({ selectedCategory, onSelectCategory }) => {
 
   const fetchData = async () => {
     try {
-      const response = await axios.get("http://localhost:8080/api/products");
+      const response = await api.get("/products");
       setSearchResults(response.data);
       console.log(response.data);
     } catch (error) {
@@ -37,9 +37,9 @@ const Navbar = ({ selectedCategory, onSelectCategory }) => {
     if (value.length >= 1) {
       setShowSearchResults(true);
       try {
-        const response = await axios.get(
-          `http://localhost:8080/api/products/search?keyword=${value}`
-        );
+        const response = await api.get("/products/search", {
+          params: { keyword: value },
+        });
         setSearchResults(response.data);
         setNoResults(response.data.length === 0);
       } catch (error) {

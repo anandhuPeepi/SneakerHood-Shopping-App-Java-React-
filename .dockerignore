@@ -1,0 +1,6 @@
+.git
+Frontend/node_modules
+Frontend/dist
+Backend/target
+Backend/data
+data

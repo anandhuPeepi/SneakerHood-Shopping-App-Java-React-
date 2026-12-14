@@ -37,4 +37,20 @@ class AuthControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.token").isNotEmpty());
     }
+    @Test
+    void loginWithWrongPasswordIsRejected() throws Exception {
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "username": "wrongpass", "password": "secret123" }
+                                """))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "username": "wrongpass", "password": "notMyPassword" }
+                                """))
+                .andExpect(status().isUnauthorized());
+    }
 }

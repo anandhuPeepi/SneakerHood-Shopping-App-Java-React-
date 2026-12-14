@@ -10,6 +10,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.security.test.context.support.WithMockUser;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -29,5 +30,11 @@ class ProductControllerTest {
     void guestCannotDeleteProduct() throws Exception {
         mockMvc.perform(delete("/api/product/1"))
                 .andExpect(status().isUnauthorized()); // no one can delete a product if its admin
+    }
+    @Test
+    @WithMockUser(roles = "USER")
+    void normalUserCannotDeleteProduct() throws Exception {
+        mockMvc.perform(delete("/api/product/1"))
+                .andExpect(status().isForbidden());
     }
 }

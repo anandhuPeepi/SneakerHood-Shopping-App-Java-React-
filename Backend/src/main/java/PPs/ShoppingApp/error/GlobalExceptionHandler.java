@@ -1,4 +1,5 @@
 package PPs.ShoppingApp.error;
+import org.springframework.security.core.AuthenticationException;
 
 import PPs.ShoppingApp.exception.ProductNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -55,6 +56,22 @@ public class GlobalExceptionHandler {
         );
 
         return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+    }
+
+    // Wrong username or password on login
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ApiError> handleBadLogin(AuthenticationException ex,
+                                                   HttpServletRequest request) {
+
+        ApiError error = new ApiError(
+                LocalDateTime.now(),
+                HttpStatus.UNAUTHORIZED.value(),
+                HttpStatus.UNAUTHORIZED.name(),
+                "Invalid username or password",
+                request.getRequestURI()
+        );
+
+        return new ResponseEntity<>(error, HttpStatus.UNAUTHORIZED);
     }
 
     @ExceptionHandler

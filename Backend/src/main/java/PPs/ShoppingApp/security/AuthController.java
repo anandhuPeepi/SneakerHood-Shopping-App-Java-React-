@@ -1,6 +1,8 @@
 package PPs.ShoppingApp.security;
 
-
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import java.util.List;
 import PPs.ShoppingApp.security.dto.AuthResponse;
 import PPs.ShoppingApp.security.dto.LoginRequest;
 import PPs.ShoppingApp.security.dto.RegisterRequest;
@@ -49,12 +51,16 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest req) {
-        authManager.authenticate(
+        Authentication auth = authManager.authenticate(
                 new UsernamePasswordAuthenticationToken(req.username(), req.password())
         );
 
+        List<String> roles = auth.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .toList();
+
         String token = jwtService.generateToken(req.username());
-        return ResponseEntity.ok(new AuthResponse(token));
+        return ResponseEntity.ok(new AuthResponse(token, req.username(), roles));
     }
 
 }

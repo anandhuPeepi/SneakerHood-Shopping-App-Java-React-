@@ -35,7 +35,9 @@ class AuthControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.token").isNotEmpty());
+                .andExpect(jsonPath("$.token").isNotEmpty())
+                .andExpect(jsonPath("$.username").value("anandhu"))
+                .andExpect(jsonPath("$.roles[0]").value("ROLE_USER"));
     }
     @Test
     void loginWithWrongPasswordIsRejected() throws Exception {

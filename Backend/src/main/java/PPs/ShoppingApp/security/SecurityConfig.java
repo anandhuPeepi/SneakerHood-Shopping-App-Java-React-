@@ -53,6 +53,8 @@ public class SecurityConfig {
                                 "/index.html",
                                 "/assets/**",
                                 "/street-runner.webp",
+                                "/offer-sale.jpg",
+                                "/offer-sell.jpg",
                                 "/cart",
                                 "/add_product",
                                 "/product",

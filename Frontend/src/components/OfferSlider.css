@@ -1,0 +1,304 @@
+/* ---------- Offer slider (homepage carousel) ---------- */
+
+/* App.css forces a theme colour on every span and li (with !important).
+   Inside the posters we want our own colours, so we force them back. */
+.sh-offers :where(h2, p, span, li, b) {
+  color: inherit !important;
+}
+
+.sh-offers {
+  max-width: 104rem;
+  margin: clamp(1.5rem, 3vw, 3rem) auto 0;
+  padding-inline: clamp(1rem, 5vw, 5rem);
+}
+
+.sh-offers .carousel {
+  overflow: hidden;
+  border-radius: 1.25rem;
+}
+
+/* One slide = one poster */
+.sh-slide {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: center;
+  min-height: clamp(20rem, 32vw, 28rem);
+  padding: clamp(1.75rem, 4vw, 3.5rem) clamp(1.5rem, 5vw, 5rem) clamp(3.5rem, 5vw, 4.5rem);
+  overflow: hidden;
+}
+
+.sh-slide-text {
+  position: relative;
+  z-index: 1;
+}
+
+.sh-tag {
+  display: inline-block;
+  margin-bottom: 1rem;
+  padding: .35rem .8rem;
+  border: 2px solid currentColor;
+  border-radius: 2rem;
+  font-size: .8rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.sh-slide-sub {
+  max-width: 24rem;
+  margin: 0;
+  font-size: clamp(.95rem, 1.4vw, 1.15rem);
+  font-weight: 600;
+}
+
+/* ----- Slide 1: 20% OFF ----- */
+.sh-slide-sale {
+  background: #1b1d17;
+  color: #f7f7f0;
+}
+
+.sh-slide-sale .sh-tag {
+  color: #d3ef45 !important;
+}
+
+.sh-sale-big {
+  margin: 0;
+  color: #d3ef45 !important;
+  font-family: "Arial Black", system-ui, sans-serif;
+  font-size: clamp(5.5rem, 15vw, 13rem);
+  font-weight: 950;
+  letter-spacing: -.08em;
+  line-height: .8;
+}
+
+.sh-sale-big span {
+  font-size: .55em;
+  vertical-align: top;
+}
+
+.sh-sale-off {
+  margin: .1em 0 .9rem;
+  color: transparent !important;
+  -webkit-text-stroke: 2px #f7f7f0;
+  font-family: "Arial Black", system-ui, sans-serif;
+  font-size: clamp(2.6rem, 6vw, 5.5rem);
+  font-weight: 950;
+  letter-spacing: .12em;
+  line-height: 1;
+}
+
+.sh-sticker {
+  position: absolute;
+  z-index: 2;
+  top: 8%;
+  right: 6%;
+  display: grid;
+  place-items: center;
+  width: clamp(5rem, 9vw, 7rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ff5b3a;
+  color: #fff !important;
+  font-size: clamp(.8rem, 1.3vw, 1rem);
+  font-weight: 900;
+  line-height: 1.05;
+  text-align: center;
+  text-transform: uppercase;
+  transform: rotate(14deg);
+}
+
+.sh-strip {
+  position: absolute;
+  left: -2rem;
+  right: -2rem;
+  bottom: 0;
+  margin: 0;
+  padding: .35rem 0;
+  background: #d3ef45;
+  color: #1b1d17 !important;
+  font-weight: 900;
+  letter-spacing: .3em;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* ----- Slide 2: Sell your old shoes ----- */
+.sh-slide-sell {
+  background: #d3ef45;
+  color: #1b1d17;
+}
+
+.sh-sell-title {
+  margin: 0 0 1rem;
+  font-family: "Arial Black", system-ui, sans-serif;
+  font-size: clamp(2.8rem, 7vw, 6.5rem);
+  font-weight: 950;
+  letter-spacing: -.07em;
+  line-height: .88;
+  text-transform: uppercase;
+}
+
+.sh-sell-title em {
+  font-style: normal;
+  color: transparent;
+  -webkit-text-stroke: 2px #1b1d17;
+}
+
+.sh-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin: 1.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sh-steps li {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .4rem .9rem .4rem .4rem;
+  border-radius: 2rem;
+  background: #1b1d17;
+  color: #f7f7f0 !important;
+  font-weight: 800;
+}
+
+.sh-steps b {
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #d3ef45;
+  color: #1b1d17 !important;
+}
+
+/* ----- Arrows and dots ----- */
+.sh-offers .carousel-indicators {
+  margin-bottom: 2.6rem; /* sit above the SALE strip */
+}
+
+/* Home.css styles every button on the page, so undo that for the dots. */
+.sh-home .sh-offers .carousel-indicators [data-bs-target] {
+  min-height: 0;
+  width: 2rem;
+  height: .35rem;
+  padding: 0;
+  border: 0;
+  border-radius: 1rem;
+  background: #888;
+}
+
+.sh-home .sh-offers .carousel-indicators .active {
+  background: #ff5b3a;
+}
+
+.sh-home .sh-offers .carousel-control-prev,
+.sh-home .sh-offers .carousel-control-next {
+  width: 4rem;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.sh-offers .carousel-control-prev-icon,
+.sh-offers .carousel-control-next-icon {
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background-color: rgba(0, 0, 0, .45);
+  background-size: 45%;
+}
+
+/* ----- Phones ----- */
+@media (max-width: 760px) {
+  .sh-slide {
+    grid-template-columns: 1fr;
+    text-align: left;
+  }
+
+  .sh-sticker {
+    display: none;
+  }
+
+  /* On phones people swipe, so hide the arrows that cover the text */
+  .sh-offers .carousel-control-prev,
+  .sh-offers .carousel-control-next {
+    display: none;
+  }
+}
+
+/* ----- Photos (right side of each slide) ----- */
+.sh-slide-photo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 48%;
+}
+
+.sh-slide-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Which part of each photo to keep when it gets cropped (x y) */
+.sh-slide-sale .sh-slide-photo img {
+  object-position: center 80%;
+}
+
+.sh-slide-sell .sh-slide-photo img {
+  object-position: 45% 60%;
+}
+
+/* A soft fade from the poster colour into the photo */
+.sh-slide-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 35%;
+}
+
+.sh-slide-sale .sh-slide-photo::before {
+  background: linear-gradient(90deg, #1b1d17, transparent);
+}
+
+/* The sell slide is dark photo on lime, so a fade looks muddy.
+   Instead we cut the photo with a slanted edge. */
+.sh-slide-sell .sh-slide-photo {
+  clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.sh-slide-sell .sh-slide-photo::before {
+  display: none;
+}
+
+.sh-slide-sell .sh-slide-photo img {
+  filter: brightness(1.3);
+}
+
+@media (max-width: 760px) {
+  .sh-slide-photo {
+    position: relative;
+    width: auto;
+    margin: 1.5rem -1.5rem -3.5rem;
+    aspect-ratio: 4 / 3;
+  }
+
+  .sh-slide-photo::before {
+    width: 100%;
+    height: 30%;
+  }
+
+  .sh-slide-sale .sh-slide-photo::before {
+    background: linear-gradient(180deg, #1b1d17, transparent);
+  }
+
+  .sh-slide-sell .sh-slide-photo {
+    clip-path: polygon(0 12%, 100% 0, 100% 100%, 0 100%);
+  }
+}

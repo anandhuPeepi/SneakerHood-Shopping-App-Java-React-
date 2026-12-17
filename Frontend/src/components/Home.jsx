@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { PiSneakerLight } from "react-icons/pi";
 import AppContext from "../Context/Context";
 import api from "../axios";
+import OfferSlider from "./OfferSlider";
 import "./Home.css";
 
 const categories = ["", "Casual", "Sports", "Running", "Basketball", "Limited Edition"];
@@ -63,6 +64,8 @@ export default function Home({ selectedCategory, onSelectCategory }) {
           />
         </div>
       </section>
+
+      <OfferSlider />
 
       <section className="sh-catalog" id="catalog" aria-labelledby="sh-catalog-title">
         <div className="sh-section-heading">

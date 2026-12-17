@@ -103,20 +103,20 @@ const Navbar = ({ selectedCategory, onSelectCategory }) => {
 
             <div className="collapse navbar-collapse" id="navbarSupportedContent">
               <ul className="navbar-nav me-auto mb-2 mb-lg-0">
-                                {isAdmin && (
-                                  <li className="nav-item">
-                                    <Link className="nav-link" to="/add_product">
-                                      Add Product
-                                    </Link>
-                                  </li>
-                                )}
+                                        <li className="nav-item">
+                                          <Link className="nav-link active" aria-current="page" to="/">
+                                            Home
+                                          </Link>
+                                        </li>
 
-                <li className="nav-item">
-                  {/* ✅ Use Link to avoid full reload */}
-                  <Link className="nav-link" to="/add_product">
-                    Add Product
-                  </Link>
-                </li>
+                                        {isAdmin && (
+                                          <li className="nav-item">
+                                            <Link className="nav-link" to="/add_product">
+                                              Add Product
+                                            </Link>
+                                          </li>
+                                        )}
+
 
                 <li className="nav-item dropdown">
                   <a

@@ -6,7 +6,7 @@ import axios from "../axios";
 import UpdateProduct from "./UpdateProduct";
 const Product = () => {
   const { id } = useParams();
-  const { data, addToCart, removeFromCart, cart, refreshData } =
+      const { data, addToCart, removeFromCart, cart, refreshData, isAdmin } =
     useContext(AppContext);
   const [product, setProduct] = useState(null);
   const [imageUrl, setImageUrl] = useState("");
@@ -122,6 +122,7 @@ const Product = () => {
             </h6>
 
           </div>
+          {isAdmin && (
           <div className="update-button" style={{ display: "flex", gap: "1rem" }}>
             <button
               className="btn btn-primary"
@@ -156,7 +157,7 @@ const Product = () => {
             >
               Delete
             </button>
-          </div>
+          </div>)}
         </div>
       </div>
     </>

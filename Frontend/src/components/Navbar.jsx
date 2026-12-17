@@ -1,10 +1,17 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
+import AppContext from "../Context/Context";
 import { useLocation, useNavigate, Link } from "react-router-dom";
 import api from "../axios";
 
 const Navbar = ({ selectedCategory, onSelectCategory }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+    const { auth, isAdmin, logout } = useContext(AppContext);
+
+    const handleLogout = () => {
+      logout();
+      navigate("/");
+    };
 
   const getInitialTheme = () => {
     const storedTheme = localStorage.getItem("theme");
@@ -96,19 +103,20 @@ const Navbar = ({ selectedCategory, onSelectCategory }) => {
 
             <div className="collapse navbar-collapse" id="navbarSupportedContent">
               <ul className="navbar-nav me-auto mb-2 mb-lg-0">
-                <li className="nav-item">
-                  {/* ✅ Use Link to avoid full reload */}
-                  <Link className="nav-link active" aria-current="page" to="/">
-                    Home
-                  </Link>
-                </li>
+                                        <li className="nav-item">
+                                          <Link className="nav-link active" aria-current="page" to="/">
+                                            Home
+                                          </Link>
+                                        </li>
 
-                <li className="nav-item">
-                  {/* ✅ Use Link to avoid full reload */}
-                  <Link className="nav-link" to="/add_product">
-                    Add Product
-                  </Link>
-                </li>
+                                        {isAdmin && (
+                                          <li className="nav-item">
+                                            <Link className="nav-link" to="/add_product">
+                                              Add Product
+                                            </Link>
+                                          </li>
+                                        )}
+
 
                 <li className="nav-item dropdown">
                   <a
@@ -151,7 +159,18 @@ const Navbar = ({ selectedCategory, onSelectCategory }) => {
                   </ul>
                 </li>
               </ul>
-
+                              {auth ? (
+                                <div className="d-flex align-items-center me-2">
+                                  <span className="nav-link">Hi, {auth.username}</span>
+                                  <button className="btn btn-outline-secondary btn-sm" onClick={handleLogout}>
+                                    Logout
+                                  </button>
+                                </div>
+                              ) : (
+                                <Link className="nav-link me-2" to="/login">
+                                  Login
+                                </Link>
+                              )}
               <button className="theme-btn" onClick={toggleTheme} aria-label="Toggle color theme">
                 {theme === "dark-theme" ? (
                   <i className="bi bi-moon-fill"></i>

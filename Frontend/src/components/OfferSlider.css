@@ -246,6 +246,15 @@
   object-fit: cover;
 }
 
+/* Which part of each photo to keep when it gets cropped (x y) */
+.sh-slide-sale .sh-slide-photo img {
+  object-position: center 80%;
+}
+
+.sh-slide-sell .sh-slide-photo img {
+  object-position: 45% 60%;
+}
+
 /* A soft fade from the poster colour into the photo */
 .sh-slide-photo::before {
   content: "";
@@ -258,8 +267,18 @@
   background: linear-gradient(90deg, #1b1d17, transparent);
 }
 
+/* The sell slide is dark photo on lime, so a fade looks muddy.
+   Instead we cut the photo with a slanted edge. */
+.sh-slide-sell .sh-slide-photo {
+  clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%);
+}
+
 .sh-slide-sell .sh-slide-photo::before {
-  background: linear-gradient(90deg, #d3ef45, transparent);
+  display: none;
+}
+
+.sh-slide-sell .sh-slide-photo img {
+  filter: brightness(1.3);
 }
 
 @media (max-width: 760px) {
@@ -279,7 +298,7 @@
     background: linear-gradient(180deg, #1b1d17, transparent);
   }
 
-  .sh-slide-sell .sh-slide-photo::before {
-    background: linear-gradient(180deg, #d3ef45, transparent);
+  .sh-slide-sell .sh-slide-photo {
+    clip-path: polygon(0 12%, 100% 0, 100% 100%, 0 100%);
   }
 }

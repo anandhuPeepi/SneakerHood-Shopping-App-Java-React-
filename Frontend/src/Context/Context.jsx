@@ -13,6 +13,10 @@ const AppContext = createContext({
   removeFromCart: (productId) => { },
   refreshData: (page, size) => { },
   clearCart: () => { },
+    auth: null,
+    isAdmin: false,
+    login: async (username, password) => { },
+    logout: () => { },
 });
 
 export const AppProvider = ({ children }) => {
@@ -26,6 +30,20 @@ export const AppProvider = ({ children }) => {
   const [pageNumber, setPageNumber] = useState(0);
   const [pageSize, setPageSize] = useState(8);
   const latestProductRequest = useRef(0);
+    // Login state: { token, username, roles } or null when logged out
+    const [auth, setAuth] = useState(JSON.parse(localStorage.getItem("auth")) || null);
+    const isAdmin = auth?.roles?.includes("ROLE_ADMIN") ?? false;
+
+    const login = async (username, password) => {
+      const response = await axios.post("/auth/login", { username, password });
+      localStorage.setItem("auth", JSON.stringify(response.data));
+      setAuth(response.data);
+    };
+
+    const logout = () => {
+      localStorage.removeItem("auth");
+      setAuth(null);
+    };
 
   const addToCart = (product) => {
     const existingProductIndex = cart.findIndex((item) => item.id === product.id);
@@ -105,6 +123,10 @@ export const AppProvider = ({ children }) => {
         removeFromCart,
         refreshData,
         clearCart,
+                auth,
+                isAdmin,
+                login,
+                logout,
       }}
     >
       {children}

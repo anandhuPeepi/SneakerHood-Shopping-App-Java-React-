@@ -1,4 +1,5 @@
 package PPs.ShoppingApp.error;
+import PPs.ShoppingApp.exception.OutOfStockException;
 import org.springframework.security.core.AuthenticationException;
 
 import PPs.ShoppingApp.exception.ProductNotFoundException;
@@ -18,6 +19,20 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(OutOfStockException.class)
+    public ResponseEntity<ApiError> handleOutOfStock(OutOfStockException ex,
+                                                     HttpServletRequest request) {
+
+        ApiError error = new ApiError(
+                LocalDateTime.now(),
+                HttpStatus.CONFLICT.value(),
+                HttpStatus.CONFLICT.name(),
+                ex.getMessage(),
+                request.getRequestURI()
+        );
+
+        return new ResponseEntity<>(error, HttpStatus.CONFLICT);
+    }
     @ExceptionHandler(ProductNotFoundException.class)
     public ResponseEntity<ApiError> handleProductNotFound(ProductNotFoundException ex,
                                                           HttpServletRequest request) {

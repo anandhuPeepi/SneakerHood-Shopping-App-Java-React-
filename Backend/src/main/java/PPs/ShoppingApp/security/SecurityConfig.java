@@ -60,10 +60,13 @@ public class SecurityConfig {
                                 "/product",
                                 "/product/*",
                                 "/product/update/*")
-                        .permitAll()
 
+                        .permitAll()
+                        // orders: any logged-in user (USER or ADMIN)
+                        .requestMatchers("/api/orders/**").authenticated()
                         // public reads
                         .requestMatchers(HttpMethod.GET, "/api/**").permitAll()
+
 
                         // admin writes
                         .requestMatchers(HttpMethod.POST, "/api/**").hasRole("ADMIN")

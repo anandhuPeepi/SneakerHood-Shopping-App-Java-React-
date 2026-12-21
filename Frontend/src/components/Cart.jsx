@@ -330,14 +330,7 @@ const Cart = () => {
      updateQuantity(itemId, item.quantity + 1);
    };
 
-     const handleIncreaseQuantity = (itemId) => {
-       const item = cartItems.find((i) => i.id === itemId);
-       if (item.quantity >= item.stockQuantity) {
-         alert("Cannot add more than available stock");
-         return;
-       }
-       updateQuantity(itemId, item.quantity + 1);
-     };
+
 
      const handleDecreaseQuantity = (itemId) => {
        const item = cartItems.find((i) => i.id === itemId);

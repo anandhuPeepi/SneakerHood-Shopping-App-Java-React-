@@ -56,6 +56,8 @@ public class SecurityConfig {
                                 "/offer-sale.jpg",
                                 "/offer-sell.jpg",
                                 "/cart",
+                                "/login",
+                                "/orders",
                                 "/add_product",
                                 "/product",
                                 "/product/*",

@@ -264,9 +264,11 @@ import AppContext from "../Context/Context";
 import axios from "../axios";
 import CheckoutPopup from "./CheckoutPopup";
 import { Button } from 'react-bootstrap';
+import { useNavigate } from "react-router-dom";
 
 const Cart = () => {
-  const { cart, removeFromCart, clearCart } = useContext(AppContext);
+    const { cart, removeFromCart, clearCart, auth, refreshData, updateQuantity } = useContext(AppContext);
+  const navigate = useNavigate();
   const [cartItems, setCartItems] = useState([]);
   const [totalPrice, setTotalPrice] = useState(0);
   const [cartImage, setCartImage] = useState([]);
@@ -319,29 +321,28 @@ const Cart = () => {
     return file;
   }
 
-  const handleIncreaseQuantity = (itemId) => {
-    const newCartItems = cartItems.map((item) => {
-      if (item.id === itemId) {
-        if (item.quantity < item.stockQuantity) {
-          return { ...item, quantity: item.quantity + 1 };
-        } else {
-          alert("Cannot add more than available stock");
-        }
-      }
-      return item;
-    });
-    setCartItems(newCartItems);
-  };
+   const handleIncreaseQuantity = (itemId) => {
+     const item = cartItems.find((i) => i.id === itemId);
+     if (item.quantity >= item.stockQuantity) {
+       alert("Cannot add more than available stock");
+       return;
+     }
+     updateQuantity(itemId, item.quantity + 1);
+   };
 
+     const handleIncreaseQuantity = (itemId) => {
+       const item = cartItems.find((i) => i.id === itemId);
+       if (item.quantity >= item.stockQuantity) {
+         alert("Cannot add more than available stock");
+         return;
+       }
+       updateQuantity(itemId, item.quantity + 1);
+     };
 
-  const handleDecreaseQuantity = (itemId) => {
-    const newCartItems = cartItems.map((item) =>
-      item.id === itemId
-        ? { ...item, quantity: Math.max(item.quantity - 1, 1) }
-        : item
-    );
-    setCartItems(newCartItems);
-  };
+     const handleDecreaseQuantity = (itemId) => {
+       const item = cartItems.find((i) => i.id === itemId);
+       updateQuantity(itemId, Math.max(item.quantity - 1, 1));
+     };
 
   const handleRemoveFromCart = (itemId) => {
     removeFromCart(itemId);
@@ -350,39 +351,29 @@ const Cart = () => {
   };
 
   const handleCheckout = async () => {
+    if (!auth) {
+      alert("Please log in to place your order");
+      navigate("/login");
+      return;
+    }
+
+    const orderRequest = {
+      items: cartItems.map((item) => ({
+        productId: item.id,
+        quantity: item.quantity,
+      })),
+    };
+
     try {
-      for (const item of cartItems) {
-        const { imageUrl, imageName, imageData, imageType, quantity, ...rest } = item;
-        const updatedStockQuantity = item.stockQuantity - item.quantity;
-
-        const updatedProductData = { ...rest, stockQuantity: updatedStockQuantity };
-        console.log("updated product data", updatedProductData)
-
-        const cartProduct = new FormData();
-        cartProduct.append("imageFile", cartImage);
-        cartProduct.append(
-          "product",
-          new Blob([JSON.stringify(updatedProductData)], { type: "application/json" })
-        );
-
-        await axios
-          .put(`/product/${item.id}`, cartProduct, {
-            headers: {
-              "Content-Type": "multipart/form-data",
-            },
-          })
-          .then((response) => {
-            console.log("Product updated successfully:", (cartProduct));
-          })
-          .catch((error) => {
-            console.error("Error updating product:", error);
-          });
-      }
+      const response = await axios.post("/orders", orderRequest);
+      alert(`Order #${response.data.id} placed! Total: $${response.data.total}`);
       clearCart();
       setCartItems([]);
       setShowModal(false);
+      refreshData(0, 8);
     } catch (error) {
-      console.log("error during checkout", error);
+      const message = error.response?.data?.message || "Checkout failed, please try again";
+      alert(message);
     }
   };
 
@@ -442,7 +433,7 @@ const Cart = () => {
                   </div>
 
                   <div className="total-price " style={{ textAlign: "center" }}>
-                    ${item.price * item.quantity}
+                   ${(item.price * item.quantity).toFixed(2)}
                   </div>
                   <button
                     className="remove-btn"
@@ -453,7 +444,7 @@ const Cart = () => {
                 </div>
               </li>
             ))}
-            <div className="total">Total: ${totalPrice}</div>
+            <div className="total">Total: ${totalPrice.toFixed(2)}</div>
             <Button
               className="btn btn-primary"
               style={{ width: "100%" }}

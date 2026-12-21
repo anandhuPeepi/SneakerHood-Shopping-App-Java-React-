@@ -17,12 +17,12 @@ const CheckoutPopup = ({ show, handleClose, cartItems, totalPrice, handleCheckou
               <div>
                 <b><p>{item.name}</p></b>
                 <p>Quantity: {item.quantity}</p>
-                <p>Price: ${item.price * item.quantity}</p>
+                <p>Price: ${(item.price * item.quantity).toFixed(2)}</p>
               </div>
             </div>
           ))}
           <div >
-            <h5 style={{color:'black' , display:'flex',justifyContent:'center',fontSize:'1.3rem', fontWeight:'bold'}} >Total: ${totalPrice}</h5>
+            <h5 style={{color:'black' , display:'flex',justifyContent:'center',fontSize:'1.3rem', fontWeight:'bold'}} >Total: ${totalPrice.toFixed(2)}</h5>
           </div>
         </div>
       </Modal.Body>

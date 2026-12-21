@@ -1,0 +1,94 @@
+/* Scoped to My Orders only: every class starts with "order-" or "my-orders" */
+
+.my-orders {
+  max-width: 720px;
+  margin: 0 auto;
+  padding-top: 2rem;
+  padding-bottom: 3rem;
+}
+
+.my-orders > h2 {
+  color: #111827;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+}
+
+.order-card {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+}
+
+/* Dark, readable text inside the card (overrides the global theme colors) */
+.order-card * {
+  color: #1f2937;
+}
+
+/* Header: order number on the left, date on the right */
+.order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background-color: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.order-header strong {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.order-header .order-date {
+  font-size: 0.9rem;
+  color: #6b7280;
+}
+
+/* Item rows: name left, line total right */
+.order-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.order-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.85rem 1.25rem;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.order-item:last-child {
+  border-bottom: none;
+}
+
+.order-item > span:first-child {
+  font-weight: 500;
+}
+
+.order-item > span:last-child {
+  font-weight: 600;
+  color: #111827;
+}
+
+/* Footer: total right aligned */
+.order-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  padding: 1rem 1.25rem;
+  background-color: #f9fafb;
+  border-top: 1px solid #e5e7eb;
+}
+
+.order-footer strong {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #111827;
+}

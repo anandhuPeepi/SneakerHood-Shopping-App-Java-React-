@@ -94,7 +94,13 @@ export const AppProvider = ({ children }) => {
     }
   }, []);
 
-
+  const updateQuantity = (productId, quantity) => {
+    setCart((prevCart) =>
+      prevCart.map((item) =>
+        item.id === productId ? { ...item, quantity } : item
+      )
+    );
+  };
   const clearCart = () => {
     setCart([]);
     localStorage.setItem("cart", JSON.stringify([]));
@@ -123,6 +129,7 @@ export const AppProvider = ({ children }) => {
         removeFromCart,
         refreshData,
         clearCart,
+                updateQuantity,
                 auth,
                 isAdmin,
                 login,

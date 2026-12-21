@@ -8,6 +8,8 @@ public class StorefrontController {
 
     @GetMapping({
             "/cart",
+            "/login",
+            "/orders",
             "/add_product",
             "/product",
             "/product/{id}",

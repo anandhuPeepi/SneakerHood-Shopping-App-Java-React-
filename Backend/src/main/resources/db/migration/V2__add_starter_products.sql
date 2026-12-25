@@ -1,0 +1,27 @@
+INSERT INTO product
+(name, description, brand, price, category, release_date, product_available, stock_quantity)
+VALUES
+    ('Air Flex Runner', 'A lightweight running sneaker.',
+     'SneakerHood', 89.99, 'Running', DATE '2024-01-10', TRUE, 12),
+    ('Night Pace 2', 'Reflective details and a soft foam sole for evening runs.',
+     'SneakerHood', 109.99, 'Running', DATE '2024-09-12', TRUE, 15),
+    ('Trail Grip X', 'Deep lugs and a waterproof upper for muddy trails.',
+     'SneakerHood', 129.99, 'Running', DATE '2024-10-01', TRUE, 7),
+    ('Street Casual Pro', 'A low-top sneaker for everyday wear.',
+     'SneakerHood', 74.99, 'Casual', DATE '2024-02-05', TRUE, 8),
+    ('Canvas Classic Low', 'Simple canvas low-top that goes with everything.',
+     'SneakerHood', 54.99, 'Casual', DATE '2024-04-18', TRUE, 25),
+    ('Suede Weekend', 'Soft suede upper and a gum sole for slow Sundays.',
+     'SneakerHood', 84.99, 'Casual', DATE '2024-06-02', TRUE, 10),
+    ('Gym Flex Trainer', 'Stable, flat sole for lifting and gym classes.',
+     'SneakerHood', 79.99, 'Sports', DATE '2024-03-22', TRUE, 14),
+    ('Court Rally Tennis', 'Durable toe and side support for hard courts.',
+     'SneakerHood', 94.99, 'Sports', DATE '2024-05-15', TRUE, 9),
+    ('Court King', 'A cushioned sneaker for indoor courts.',
+     'SneakerHood', 99.99, 'Basketball', DATE '2024-03-01', TRUE, 6),
+    ('Sky High Mid', 'Mid-top ankle support and a bouncy heel unit.',
+     'SneakerHood', 139.99, 'Basketball', DATE '2024-11-08', TRUE, 5),
+    ('Berlin Night Edition', 'Black reflective upper with lime details. Only 50 pairs.',
+     'SneakerHood', 189.99, 'Limited Edition', DATE '2024-12-01', TRUE, 3),
+    ('Golden Hour Retro', 'Retro shape in warm sand and gold tones. Sold out for now.',
+     'SneakerHood', 219.99, 'Limited Edition', DATE '2024-08-20', FALSE, 0);

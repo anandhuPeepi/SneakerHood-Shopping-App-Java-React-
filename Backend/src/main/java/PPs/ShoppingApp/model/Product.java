@@ -31,6 +31,6 @@ public class Product {
     private String imageName;
     private String imageType;
 
-    @Lob
+    @Column(length = 1048576)
     private byte[] imageData;
 }

@@ -25,15 +25,17 @@ const UpdateProduct = () => {
           `/product/${id}`
         );
 
-        setProduct(response.data);
+             setProduct(response.data);
+             setUpdateProduct(response.data);
 
-        const responseImage = await axios.get(
-          `/product/${id}/image`,
-          { responseType: "blob" }
-        );
-        const imageFile = await converUrlToFile(responseImage.data, response.data.imageName)
-        setImage(imageFile);
-        setUpdateProduct(response.data);
+             if (response.data.imageName) {
+               const responseImage = await axios.get(
+                 `/product/${id}/image`,
+                 { responseType: "blob" }
+               );
+               const imageFile = await converUrlToFile(responseImage.data, response.data.imageName)
+               setImage(imageFile);
+             }
       } catch (error) {
         console.error("Error fetching product:", error);
       }
@@ -58,7 +60,9 @@ const UpdateProduct = () => {
     console.log("images", image)
     console.log("productsdfsfsf", updateProduct)
     const updatedProduct = new FormData();
-    updatedProduct.append("imageFile", image);
+        if (image) {
+          updatedProduct.append("imageFile", image);
+        }
     updatedProduct.append(
       "product",
       new Blob([JSON.stringify(updateProduct)], { type: "application/json" })

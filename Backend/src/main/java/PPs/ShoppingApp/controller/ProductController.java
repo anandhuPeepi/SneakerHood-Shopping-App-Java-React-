@@ -26,25 +26,27 @@ public class ProductController {
     }
 
     // ✅ CREATE (multipart: product JSON + optional image) + VALIDATION
-    @PostMapping("/product")
+    @PostMapping(value = "/product", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ProductDTO> addProduct(
-            @Valid @RequestBody ProductDTO product
+            @Valid @RequestPart("product") ProductDTO product,
+            @RequestPart(value = "imageFile", required = false) MultipartFile imageFile
     ) throws IOException {
 
-        Product saved = prodService.addProduct(product, null); // no image
+        Product saved = prodService.addProduct(product, imageFile);
         ProductDTO dto = prodService.getProdByIdDto(saved.getId());
         return ResponseEntity.status(HttpStatus.CREATED).body(dto);
     }
 
 
     // ✅ UPDATE (multipart: product JSON + optional image) + VALIDATION
-    @PutMapping("/product/{id}")
+    @PutMapping(value = "/product/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ProductDTO> updateProduct(
             @PathVariable int id,
-            @Valid @RequestBody ProductDTO product
+            @Valid @RequestPart("product") ProductDTO product,
+            @RequestPart(value = "imageFile", required = false) MultipartFile imageFile
     ) throws IOException {
 
-        Product updated = prodService.updateProduct(id, product, null); // no image
+        Product updated = prodService.updateProduct(id, product, imageFile);
         ProductDTO dto = prodService.getProdByIdDto(updated.getId());
         return ResponseEntity.ok(dto);
     }
@@ -93,6 +95,9 @@ public class ProductController {
 
         Product product = prodService.getProdByIdEntity(productId);
         byte[] image = product.getImageData();
+        if (image == null || product.getImageType() == null) {
+            return ResponseEntity.notFound().build();
+        }
 
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(product.getImageType()))

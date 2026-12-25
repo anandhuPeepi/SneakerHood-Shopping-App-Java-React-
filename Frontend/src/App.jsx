@@ -13,7 +13,7 @@ import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import 'bootstrap/dist/css/bootstrap.min.css';
 import Login from "./components/Login";
 import MyOrders from "./components/MyOrders";
-
+import Register from "./components/Register";
 function App() {
   const [selectedCategory, setSelectedCategory] = useState("");
 
@@ -37,6 +37,7 @@ function App() {
           <Route path="product/:id" element={<Product  />} />
           <Route path="/cart" element={<Cart />} />
                     <Route path="/login" element={<Login />} />
+                              <Route path="/register" element={<Register />} />
                     <Route path="/orders" element={<MyOrders />} />
           <Route path="/product/update/:id" element={<UpdateProduct />} />
         </Routes>

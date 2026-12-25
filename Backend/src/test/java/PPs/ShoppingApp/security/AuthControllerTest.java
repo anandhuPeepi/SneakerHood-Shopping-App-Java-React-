@@ -55,4 +55,32 @@ class AuthControllerTest {
                                 """))
                 .andExpect(status().isUnauthorized());
     }
+    @Test
+    void registeringATakenUsernameIsRejected() throws Exception {
+        String body = """
+                { "username": "takenname", "password": "secret123" }
+                """;
+
+        // first time: works
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk());
+
+        // second time, same username: 400 Bad Request
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void registeringWithTooShortPasswordIsRejected() throws Exception {
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "username": "shortpass", "password": "123" }
+                                """))
+                .andExpect(status().isBadRequest());
+    }
 }

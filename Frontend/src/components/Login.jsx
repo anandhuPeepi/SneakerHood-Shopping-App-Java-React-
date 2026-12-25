@@ -1,5 +1,5 @@
 import React, { useContext, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import AppContext from "../Context/Context";
 
 const Login = () => {
@@ -62,6 +62,9 @@ const Login = () => {
 
           <button type="submit" className="btn btn-primary w-100" disabled={loading}>
             {loading ? "Logging in..." : "Login"}
+                      <p className="mt-3 text-center">
+                        New here? <Link to="/register">Create an account</Link>
+                      </p>
           </button>
         </form>
       </div>

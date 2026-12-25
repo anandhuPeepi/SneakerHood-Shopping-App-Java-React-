@@ -175,11 +175,16 @@ const Navbar = ({ selectedCategory, onSelectCategory }) => {
                                     Logout
                                   </button>
                                 </div>
-                              ) : (
-                                <Link className="nav-link me-2" to="/login">
-                                  Login
-                                </Link>
-                              )}
+                                                           ) : (
+                                                             <div className="d-flex align-items-center me-2">
+                                                               <Link className="nav-link me-2" to="/login">
+                                                                 Login
+                                                               </Link>
+                                                               <Link className="btn btn-primary btn-sm" to="/register">
+                                                                 Sign up
+                                                               </Link>
+                                                             </div>
+                                                           )}
               <button className="theme-btn" onClick={toggleTheme} aria-label="Toggle color theme">
                 {theme === "dark-theme" ? (
                   <i className="bi bi-moon-fill"></i>

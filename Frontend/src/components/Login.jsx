@@ -62,10 +62,11 @@ const Login = () => {
 
           <button type="submit" className="btn btn-primary w-100" disabled={loading}>
             {loading ? "Logging in..." : "Login"}
-                      <p className="mt-3 text-center">
-                        New here? <Link to="/register">Create an account</Link>
-                      </p>
+
           </button>
+          <p className="mt-3 text-center">
+                                  New here? <Link to="/register">Create an account</Link>
+                                </p>
         </form>
       </div>
     </div>
